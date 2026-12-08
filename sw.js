@@ -3,7 +3,7 @@
    ficam no banco offline do Firebase — este arquivo cuida só das telas e
    bibliotecas. Ao publicar uma versão nova do index.html ela é baixada
    automaticamente quando houver internet. */
-const VERSAO = 'urtigao-v1';
+const VERSAO = 'urtigao-v2';
 const ESSENCIAIS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const BIBLIOTECAS = [
   'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',
@@ -57,4 +57,13 @@ self.addEventListener('fetch', e=>{
       return res;
     })));
   }
+});
+
+// Toque no aviso de alteração (🔔): abre o app (ou traz a janela que já está aberta).
+self.addEventListener('notificationclick', e=>{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type:'window', includeUncontrolled:true }).then(lista=>{
+    for(const c of lista){ if('focus' in c) return c.focus(); }
+    if(self.clients.openWindow) return self.clients.openWindow('./');
+  }));
 });
